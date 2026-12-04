@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  # Weekly as well: the APIs and packages under a demo change without a commit here.
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  run:
+    name: Run every asset and test on the sample data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked --python 3.12
+      - run: uv run --no-sync dbt deps
+      - run: uv run --no-sync dbt parse
+      # datavloot start creates the lake on a user's machine; here nothing starts it.
+      - run: uv run --no-sync python -c "import pathlib; from datavloot_platform import storage; storage.create(pathlib.Path.cwd())"
+      - run: uv run --no-sync dagster asset materialize --select '*' -m spotify_platform.definitions
