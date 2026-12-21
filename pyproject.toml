@@ -2,9 +2,9 @@
 name = "spotify"
 version = "0.1.0"
 description = "Your own Spotify listening history — Dagster + dlt + dbt + DuckDB, built on the datavloot toolkit"
-requires-python = ">=3.10,<3.15"
+requires-python = ">=3.11,<3.15"
 dependencies = [
-    "datavloot[optimist]~=0.4.0",  # storage.py: how assets and notebooks reach the lake
+    "datavloot[optimist]~=1.0.0",  # storage.py: how assets and notebooks reach the lake
     "altair>=6.2.1",
     "dagster",
     "dagster-dbt",
