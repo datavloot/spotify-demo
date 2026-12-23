@@ -31,10 +31,12 @@ def _():
 def _(con, mo):
     # Before the first pipeline run the lake is empty: say so, rather than let
     # the query below fail with Marimo's bare "An internal error occurred".
-    _built = con.sql("""
+    # execute and fetchall: DuckDB 2 relations have no fetchone, and a result
+    # read only in part keeps the connection busy for the next query.
+    _built = con.execute("""
         SELECT count(*) FROM information_schema.tables
         WHERE table_schema = 'spotify_business' AND table_name = 'fct_play'
-    """).fetchone()[0]
+    """).fetchall()[0][0]
     mo.stop(
         not _built,
         mo.md(
@@ -51,9 +53,9 @@ def _(con, mo):
 def _(con, lake_built):
     assert lake_built
     # Whose data this is: the sample, or the connected account.
-    origin, listener = con.sql("""
+    origin, listener = con.execute("""
         SELECT origin, coalesce(display_name, user_id) FROM source.account LIMIT 1
-    """).fetchone()
+    """).fetchall()[0]
     plays = con.sql("""
         SELECT
             f.played_at_local,
